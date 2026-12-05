@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ThemeVault</title>
+<!-- Shown in link previews (Discord, iMessage…). The page itself loads from the bio site below. -->
+<meta name="description" content="Free Rockbox themes, Wallpaper Engine wallpapers and Rainmeter widgets by Larroldxii.">
+<meta property="og:title" content="ThemeVault">
+<meta property="og:description" content="Free Rockbox themes, Wallpaper Engine wallpapers and Rainmeter widgets by Larroldxii.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://l4rxivault.xyz/">
+<meta name="theme-color" content="#07070b">
+<style>html,body{margin:0;background:#07070b;min-height:100%}</style>
+</head>
+<body>
+<script>
+/* ThemeVault lives on the bio site (edited with the ThemeVault editor there).
+   This page loads it so it shows at l4rxivault.xyz, with everything read from the bio site. */
+(function () {
+  var ROOT = 'https://biolinks.l4rxilabs.xyz/themevault/';
+  window.VAULT_ROOT = ROOT;
+  fetch(ROOT + 'index.html', { cache: 'no-cache' })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+    .then(function (html) {
+      // keep VAULT_ROOT set for the page's own script
+      html = html.replace(/<head([^>]*)>/i, '<head$1><script>window.VAULT_ROOT=' + JSON.stringify(ROOT) + ';<\/script>');
+      document.open(); document.write(html); document.close();
+    })
+    .catch(function () { location.replace(ROOT + location.hash); });
+})();
+</script>
+<noscript><p style="color:#ccc;font-family:sans-serif;text-align:center;margin-top:40vh">
+  <a style="color:#fff" href="https://biolinks.l4rxilabs.xyz/themevault/">Open ThemeVault</a></p></noscript>
+</body>
+</html>
