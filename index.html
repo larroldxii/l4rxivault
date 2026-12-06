@@ -16,21 +16,28 @@
 <body>
 <script>
 /* ThemeVault lives on the bio site (edited with the ThemeVault editor there).
-   This page loads it so it shows at l4rxivault.xyz, with everything read from the bio site. */
+   This page loads it so it shows at l4rxivault.xyz, with everything read from the bio site.
+   It tries the bio site's current address first, then its earlier one. */
 (function () {
-  var ROOT = 'https://biolinks.l4rxilabs.xyz/themevault/';
-  window.VAULT_ROOT = ROOT;
-  fetch(ROOT + 'index.html', { cache: 'no-cache' })
-    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
-    .then(function (html) {
-      // keep VAULT_ROOT set for the page's own script
-      html = html.replace(/<head([^>]*)>/i, '<head$1><script>window.VAULT_ROOT=' + JSON.stringify(ROOT) + ';<\/script>');
-      document.open(); document.write(html); document.close();
-    })
-    .catch(function () { location.replace(ROOT + location.hash); });
+  var ROOTS = ['https://bio.l4rxivault.xyz/themevault/', 'https://biolinks.l4rxilabs.xyz/themevault/'];
+  function tryRoot(i) {
+    if (i >= ROOTS.length) { location.replace(ROOTS[0] + location.hash); return; }
+    var ROOT = ROOTS[i];
+    fetch(ROOT + 'index.html', { cache: 'no-cache' })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+      .then(function (html) {
+        if (html.indexOf('VAULT_ROOT') < 0) throw new Error('not the ThemeVault page');
+        window.VAULT_ROOT = ROOT;
+        // keep VAULT_ROOT set for the page's own script
+        html = html.replace(/<head([^>]*)>/i, '<head$1><script>window.VAULT_ROOT=' + JSON.stringify(ROOT) + ';<\/script>');
+        document.open(); document.write(html); document.close();
+      })
+      .catch(function () { tryRoot(i + 1); });
+  }
+  tryRoot(0);
 })();
 </script>
 <noscript><p style="color:#ccc;font-family:sans-serif;text-align:center;margin-top:40vh">
-  <a style="color:#fff" href="https://biolinks.l4rxilabs.xyz/themevault/">Open ThemeVault</a></p></noscript>
+  <a style="color:#fff" href="https://bio.l4rxivault.xyz/themevault/">Open ThemeVault</a></p></noscript>
 </body>
 </html>
